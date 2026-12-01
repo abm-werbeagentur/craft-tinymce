@@ -2,10 +2,9 @@
 
 All notable changes to this project will be documented in this file.
 
-## 2.1.0
+## 2.1.0 - 2026-12-01
 
-> [!WARNING]
-> Existing TinyMCE configurations should be tested after updating, especially custom plugins, options and commercial license keys, to ensure compatibility with TinyMCE 8.
+**Warning:** Existing TinyMCE configurations should be tested after updating, especially custom plugins, options and commercial license keys, to ensure compatibility with TinyMCE 8.
 
 ### Added
 
