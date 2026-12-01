@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file.
 
+## 2.1.0
+
+> [!WARNING]
+> Existing TinyMCE configurations should be tested after updating, especially custom plugins, options and commercial license keys, to ensure compatibility with TinyMCE 8.
+
+### Added
+
+- added the `EVENT_MODIFY_SITE_OUTPUT_CONTENT` event for modifying TinyMCE content on site requests
+- added a custom `FieldData` implementation that keeps stored raw content separate from rendered output
+
+### Changed
+
+- updated TinyMCE to version 8.11
+
 ## 2.0.9 - 2025-10-20
 
 ### Fixed

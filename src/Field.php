@@ -26,6 +26,7 @@ use craft\commerce\elements\Variant;
 use craft\commerce\Plugin as CommercePlugin;
 use abmat\tinymce\assets\field\FieldAsset;
 use abmat\tinymce\assets\tinymce\TinymceAsset;
+use abmat\tinymce\events\ModifySiteOutputContentEvent;
 use yii\base\Event;
 use yii\db\Schema;
 use HTMLPurifier_Config;
@@ -95,6 +96,25 @@ class Field extends HtmlField implements MergeableFieldInterface, CrossSiteCopya
      * ```
      */
     public const EVENT_MODIFY_PURIFIER_CONFIG = 'modifyPurifierConfig';
+
+    /**
+     * @event ModifySiteOutputContentEvent The event that is triggered before the field's content is output for a site request.
+     *
+     * ```php
+     * use abmat\tinymce\Field;
+     * use abmat\tinymce\events\ModifySiteOutputContentEvent;
+     * use yii\base\Event;
+     *
+     * Event::on(
+     *     Field::class,
+     *     Field::EVENT_MODIFY_SITE_OUTPUT_CONTENT,
+     *     function(ModifySiteOutputContentEvent $event) {
+     *         $event->content = str_replace('old', 'new', $event->content);
+     *     }
+     * );
+     * ```
+     */
+    public const EVENT_MODIFY_SITE_OUTPUT_CONTENT = 'modifySiteOutputContent';
 
     // Static
     // =========================================================================
@@ -419,9 +439,22 @@ class Field extends HtmlField implements MergeableFieldInterface, CrossSiteCopya
     /**
      * @inheritdoc
      */
-    protected function createFieldData(string $content, ?int $siteId): HtmlFieldData
+    protected function createFieldData(string $content, ?int $siteId): FieldData
     {
-        return new HtmlFieldData($content, $siteId);
+        $outputContent = $content;
+        $request = Craft::$app->getRequest();
+
+        if (method_exists($request, 'getIsSiteRequest') && $request->getIsSiteRequest()) {
+            $event = new ModifySiteOutputContentEvent([
+                'content' => $content,
+                'siteId' => $siteId,
+            ]);
+
+            $this->trigger(self::EVENT_MODIFY_SITE_OUTPUT_CONTENT, $event);
+            $outputContent = $event->content;
+        }
+
+        return new FieldData($content, $outputContent, $siteId);
     }
 
     /**

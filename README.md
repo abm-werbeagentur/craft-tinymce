@@ -56,6 +56,26 @@ Button "abmChatGptPrompts" is for prompts.
 
 On a fresh install, the plugin "abmchatGpt" and the buttons are already in the Default.json file.
 
+## Events
+
+Use `Field::EVENT_MODIFY_SITE_OUTPUT_CONTENT` to modify rendered TinyMCE content for site requests without changing the stored value:
+
+```php
+use abmat\tinymce\events\ModifySiteOutputContentEvent;
+use abmat\tinymce\Field;
+use yii\base\Event;
+
+Event::on(
+    Field::class,
+    Field::EVENT_MODIFY_SITE_OUTPUT_CONTENT,
+    function(ModifySiteOutputContentEvent $event) {
+        $event->content = str_replace('old', 'new', $event->content);
+    }
+);
+```
+
+Reference tags are resolved after the event has been applied. The event is not triggered for control panel, console, or other non-site requests. It never modifies saved content.
+
 ### TinyMCE style_formats
 You can add custom style formats to your editor by added them to your json config file.
 See the [TinyMCE style_formats documentation](https://www.tiny.cloud/docs/configure/editor-appearance/#style_formats) for a list of available config options.
